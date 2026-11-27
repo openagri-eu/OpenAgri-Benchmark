@@ -27,7 +27,6 @@ def read_benchmark_results(eval_name):
         if setup_dir_path.is_dir():
             for dir_path in Path(setup_dir_path).iterdir():
                 dir_name = dir_path.name
-
                 # Extract workload type (low, medium, high)
                 workload = dir_name.split('_')[-2]  # second last part
 
@@ -491,7 +490,7 @@ def get_device_energy_profile(profile_id):
             'p_max': 134,
             'p_idle': 70
         },
-        'Intel-S9200WK-112-cores-VM-32-CPU': { #intells S920WK public tech specs pdf document.
+        'Intel-S9200WK-112-cores-VM-32-CPU': { #intells S920WK public tech specs pdf document. https://cdrdv2-public.intel.com/841193/intel-server-system-s9200wk-tps.pdf
             'id': 'Intel-S9200WK-112-cores-VM-32-CPU',
             'p_max': 209.94, # 32 CPUs as 28% of the total max cpu usage energy consumption of 320.30w
             'p_idle': 165.8
@@ -506,10 +505,14 @@ def get_device_energy_profile(profile_id):
             'p_max': 12,
             'p_idle': 2
         },
-        'RaspberryPi4-8gb': {
-            'id': 'RaspberryPi4-8gb',
-            'p_max': 12,
-            'p_idle': 2
+        'RaspberryPi4b-4gb': {
+             # Raspberry Pi 4 Model B, Quad-core Cortex-A72 (ARM v8) 64-bit @ 1.5GHz, 4GB LPDDR4-3200 SDRAM.,
+             # from:  Action detection of objects devices using deep learning in IoT applications,
+             #  Rustemli, Sabir and Alani, Ahmed Yaseen Bishree and {\c{S}}ahin, G{\"o}khan and van Sark, Wilfried,
+             # Analog Integrated Circuits and Signal Processing, 2025
+            'id': 'RaspberryPi4b-4gb',
+            'p_max': 6.4,
+            'p_idle': 2.7
         },
     }
 
