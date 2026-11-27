@@ -5,159 +5,159 @@
                 "reporting": {
                     "standalone_report": {
                         "rtt": 15.844636214266776,
-                        "energy": 210.12940072727272
+                        "energy": 165.84902424147728
                     },
                     "irrigation_report": {
                         "rtt": 9.742861185711222,
-                        "energy": 210.18844514285715
+                        "energy": 165.85086937946429
                     },
                     "fertilization_report": {
                         "rtt": 9.948009309866777,
-                        "energy": 210.1499802857143
+                        "energy": 165.84966735267858
                     },
                     "pesticides_report": {
                         "rtt": 9.04408086924456,
-                        "energy": 210.33473771428572
+                        "energy": 165.85544102232143
                     },
                     "animal_report": {
                         "rtt": 12.37125147823313,
-                        "energy": 210.13176377777776
+                        "energy": 165.84909808680555
                     },
                     "compost_report": {
                         "rtt": 13.356161887511108,
-                        "energy": 210.231324
+                        "energy": 165.85220934375002
                     }
                 },
                 "farmcalendar": {
                     "register_farm": {
                         "rtt": 0.05864209204450566,
-                        "energy": 196.83042
+                        "energy": 166.20432498632815
                     },
                     "register_parcel": {
                         "rtt": 0.18747651691113182,
-                        "energy": 208.679803
+                        "energy": 166.29273214746095
                     },
                     "filter_parcels": {
                         "rtt": 0.020557684311239024,
-                        "energy": 187.415358
+                        "energy": 166.0504125996094
                     },
                     "register_activity_type": {
                         "rtt": 0.08114140682232068,
-                        "energy": 180.926778
+                        "energy": 165.9819395625
                     },
                     "register_gen_activity": {
                         "rtt": 0.09385804681664417,
-                        "energy": 194.30266933333334
+                        "energy": 166.17036506119794
                     },
                     "register_obs": {
                         "rtt": 0.0356382226055454,
-                        "energy": 204.86537133333331
+                        "energy": 166.233641015625
                     },
                     "monthly_activities": {
                         "rtt": 0.7233997116401103,
-                        "energy": 217.60858933333333
+                        "energy": 166.358198578125
                     },
                     "get_activity": {
                         "rtt": 0.05018722887329204,
-                        "energy": 228.31253933333332
+                        "energy": 166.43782587369793
                     },
                     "register_crop": {
                         "rtt": 0.040961684466734975,
-                        "energy": 179.68865100000002
+                        "energy": 166.0001063623047
                     }
                 },
                 "irrigation": {
                     "upload_data": {
                         "rtt": 48.211989559666755,
-                        "energy": 210.73690594594595
+                        "energy": 166.2251033367821
                     },
                     "list_datasets": {
                         "rtt": 0.010195053333437601,
-                        "energy": 169.79467
+                        "energy": 165.81873363671878
                     },
                     "eto_option_types": {
                         "rtt": 0.004415436155411751,
-                        "energy": 210.244566
+                        "energy": 165.86411507421877
                     },
                     "get_dataset": {
                         "rtt": 7.532442138533588,
-                        "energy": 212.5018856
+                        "energy": 165.92760080859375
                     },
                     "analyse_dataset": {
                         "rtt": 1.0272642923328628,
-                        "energy": 199.222808
+                        "energy": 165.943282578125
                     },
                     "irrigation_datapoints": {
                         "rtt": 0.8358144363997174,
-                        "energy": 174.24398200000002
+                        "energy": 165.89096116015625
                     },
                     "delete_dataset": {
                         "rtt": 0.029976493066108865,
-                        "energy": 168.722068
+                        "energy": 165.8313161230469
                     }
                 },
                 "pestanddisease": {
                     "register_disease": {
                         "rtt": 0.02828626393323551,
-                        "energy": 180.75463200000002
+                        "energy": 165.86404610546876
                     },
                     "list_disease": {
                         "rtt": 0.01380218111124931,
-                        "energy": 217.32903599999997
+                        "energy": 166.07401284375
                     },
                     "upload_data": {
                         "rtt": 15.359275513422189,
-                        "energy": 216.1487324
+                        "energy": 166.07461071660157
                     },
                     "get_parcel_data": {
                         "rtt": 0.03409144728866522,
-                        "energy": 217.52325199999999
+                        "energy": 166.12738603515626
                     },
                     "calculate_gdd": {
                         "rtt": 0.06451152975561046,
-                        "energy": 216.51244599999998
+                        "energy": 166.04849440625
                     },
                     "calculate_risk": {
                         "rtt": 2.35566350715538,
-                        "energy": 213.883909
+                        "energy": 165.966352625
                     },
                     "fuzzy_risk_calculate": {
                         "rtt": 2.483615253822346,
-                        "energy": 194.738184
+                        "energy": 165.88966153027346
                     }
                 },
                 "weather": {
                     "list_locations": {
                         "rtt": 0.004400358377764254,
-                        "energy": 169.739495
+                        "energy": 165.82589561035158
                     },
                     "get_locations_by_coord": {
                         "rtt": 0.003973942177819683,
-                        "energy": 184.475634
+                        "energy": 165.95600731250002
                     },
                     "add_locations": {
                         "rtt": 0.1033275063555872,
-                        "energy": 170.796648
+                        "energy": 165.81556969531252
                     },
                     "get_hourly_forecast": {
                         "rtt": 0.005927847977808496,
-                        "energy": 171.187287
+                        "energy": 165.81241006445313
                     },
                     "get_hourly_spray_forecast": {
                         "rtt": 0.005662105800022093,
-                        "energy": 168.02907000000002
+                        "energy": 165.80845729296877
                     },
                     "get_daily_forecast": {
                         "rtt": 0.00235934282223348,
-                        "energy": 172.028154
+                        "energy": 165.89354102246094
                     },
                     "get_hourly_history": {
                         "rtt": 0.006529208611189259,
-                        "energy": 170.840788
+                        "energy": 165.85236021289063
                     },
                     "get_daily_history": {
                         "rtt": 0.004763750722162917,
-                        "energy": 168.342464
+                        "energy": 165.82700342089845
                     }
                 }
             },
@@ -165,159 +165,159 @@
                 "reporting": {
                     "standalone_report": {
                         "rtt": 0.2565702967998732,
-                        "energy": 187.285145
+                        "energy": 165.82211741601563
                     },
                     "irrigation_report": {
                         "rtt": 0.18169870110014016,
-                        "energy": 180.95473333333334
+                        "energy": 165.81662577929688
                     },
                     "fertilization_report": {
                         "rtt": 0.17415418990021864,
-                        "energy": 180.66414500000002
+                        "energy": 165.81618610351563
                     },
                     "pesticides_report": {
                         "rtt": 0.17428730049996374,
-                        "energy": 183.570764
+                        "energy": 165.82310022070314
                     },
                     "animal_report": {
                         "rtt": 0.21160005659967282,
-                        "energy": 184.00039333333334
+                        "energy": 165.81924371809896
                     },
                     "compost_report": {
                         "rtt": 0.2228102212999147,
-                        "energy": 175.570389
+                        "energy": 165.8104767841797
                     }
                 },
                 "irrigation": {
                     "upload_data": {
                         "rtt": 30.764902453000104,
-                        "energy": 193.500332875
+                        "energy": 166.05763276562502
                     },
                     "list_datasets": {
                         "rtt": 0.008743545199831716,
-                        "energy": 166.643074
+                        "energy": 165.810310828125
                     },
                     "eto_option_types": {
                         "rtt": 0.006332309199933661,
-                        "energy": 171.27336
+                        "energy": 165.81456533789063
                     },
                     "get_dataset": {
                         "rtt": 0.9578481684002327,
-                        "energy": 192.120682
+                        "energy": 165.83926692675783
                     },
                     "analyse_dataset": {
                         "rtt": 0.09158615359992836,
-                        "energy": 174.15570200000002
+                        "energy": 165.8221906953125
                     },
                     "irrigation_datapoints": {
                         "rtt": 0.07934279940018314,
-                        "energy": 168.298324
+                        "energy": 165.86497718359377
                     },
                     "delete_dataset": {
                         "rtt": 0.03255812999996124,
-                        "energy": 165.901522
+                        "energy": 165.8009009042969
                     }
                 },
                 "farmcalendar": {
                     "register_farm": {
                         "rtt": 0.1204940371997509,
-                        "energy": 169.521002
+                        "energy": 165.84773068554688
                     },
                     "register_parcel": {
                         "rtt": 0.2889809785001489,
-                        "energy": 168.90745600000002
+                        "energy": 165.84232094921876
                     },
                     "filter_parcels": {
                         "rtt": 0.025882643000295504,
-                        "energy": 168.80740533333335
+                        "energy": 165.83046407161459
                     },
                     "register_activity_type": {
                         "rtt": 0.024877077199926136,
-                        "energy": 169.401824
+                        "energy": 165.87580958789064
                     },
                     "register_gen_activity": {
                         "rtt": 0.039787734099991215,
-                        "energy": 168.523438
+                        "energy": 165.8313092261719
                     },
                     "register_obs": {
                         "rtt": 0.0637852478998866,
-                        "energy": 169.1800205
+                        "energy": 165.83827765625
                     },
                     "monthly_activities": {
                         "rtt": 0.04151312069971027,
-                        "energy": 170.048475
+                        "energy": 165.84931481152344
                     },
                     "get_activity": {
                         "rtt": 0.04989302649973979,
-                        "energy": 170.840788
+                        "energy": 165.84935360644533
                     },
                     "register_crop": {
                         "rtt": 0.03558336060013971,
-                        "energy": 168.24535600000002
+                        "energy": 165.8260400136719
                     }
                 },
                 "weather": {
                     "list_locations": {
                         "rtt": 0.004443142100171826,
-                        "energy": 166.38706200000001
+                        "energy": 165.80879136035156
                     },
                     "get_locations_by_coord": {
                         "rtt": 0.004775840799629805,
-                        "energy": 169.03399066666668
+                        "energy": 165.84159821419271
                     },
                     "add_locations": {
                         "rtt": 0.06330316619969381,
-                        "energy": 166.448858
+                        "energy": 165.80691411718752
                     },
                     "get_hourly_forecast": {
                         "rtt": 0.0061733715998343545,
-                        "energy": 168.596269
+                        "energy": 165.87054641015627
                     },
                     "get_hourly_spray_forecast": {
                         "rtt": 0.006413756400252169,
-                        "energy": 166.561415
+                        "energy": 165.80829349218752
                     },
                     "get_daily_forecast": {
                         "rtt": 0.0030801652999798536,
-                        "energy": 166.25243500000002
+                        "energy": 165.80745724609375
                     },
                     "get_hourly_history": {
                         "rtt": 0.007393369299825281,
-                        "energy": 167.80542733333334
+                        "energy": 165.85019775520834
                     },
                     "get_daily_history": {
                         "rtt": 0.004790089299967803,
-                        "energy": 166.223744
+                        "energy": 165.80762966796877
                     }
                 },
                 "pestanddisease": {
                     "register_disease": {
                         "rtt": 0.021204936599679057,
-                        "energy": 167.238964
+                        "energy": 165.80822021289063
                     },
                     "list_disease": {
                         "rtt": 0.00814241599982779,
-                        "energy": 166.303196
+                        "energy": 165.80249580664065
                     },
                     "upload_data": {
                         "rtt": 0.5488561415997537,
-                        "energy": 188.916118
+                        "energy": 165.91938706152345
                     },
                     "get_parcel_data": {
                         "rtt": 0.0440655225997034,
-                        "energy": 169.410652
+                        "energy": 165.8214320390625
                     },
                     "calculate_gdd": {
                         "rtt": 0.042969035799978884,
-                        "energy": 173.409736
+                        "energy": 165.82894532226564
                     },
                     "calculate_risk": {
                         "rtt": 0.08617371619948244,
-                        "energy": 172.46514000000002
+                        "energy": 165.8238804296875
                     },
                     "fuzzy_risk_calculate": {
                         "rtt": 0.1135048079999251,
-                        "energy": 165.90593600000003
+                        "energy": 165.80077158789064
                     }
                 }
             },
@@ -325,159 +325,159 @@
                 "pestanddisease": {
                     "register_disease": {
                         "rtt": 0.0750128601921897,
-                        "energy": 214.82629799999998
+                        "energy": 165.99580228125
                     },
                     "list_disease": {
                         "rtt": 0.5569776128719677,
-                        "energy": 212.261764
+                        "energy": 165.91566059375
                     },
                     "upload_data": {
                         "rtt": 44.225299872360075,
-                        "energy": 218.75806849999998
+                        "energy": 166.11867010937502
                     },
                     "get_parcel_data": {
                         "rtt": 2.077997006719961,
-                        "energy": 225.419898
+                        "energy": 166.32685228125
                     },
                     "calculate_gdd": {
                         "rtt": 2.778800041527749,
-                        "energy": 215.10143733333334
+                        "energy": 166.0044003854167
                     },
                     "calculate_risk": {
                         "rtt": 11.347440056344087,
-                        "energy": 214.8450575
+                        "energy": 165.996388515625
                     },
                     "fuzzy_risk_calculate": {
                         "rtt": 8.215282323719933,
-                        "energy": 206.4598762857143
+                        "energy": 165.9248272795759
                     }
                 },
                 "reporting": {
                     "standalone_report": {
                         "rtt": 36.85894316358389,
-                        "energy": 210.46612032258065
+                        "energy": 165.85954672883065
                     },
                     "irrigation_report": {
                         "rtt": 23.805814066232124,
-                        "energy": 211.10382466666667
+                        "energy": 165.87947498958334
                     },
                     "fertilization_report": {
                         "rtt": 24.116722402075915,
-                        "energy": 210.97855114285716
+                        "energy": 165.8755601919643
                     },
                     "pesticides_report": {
                         "rtt": 22.47526785162008,
-                        "energy": 210.89408609999998
+                        "energy": 165.872920659375
                     },
                     "animal_report": {
                         "rtt": 29.32257858479589,
-                        "energy": 210.70785944
+                        "energy": 165.86710107625
                     },
                     "compost_report": {
                         "rtt": 31.41433248206794,
-                        "energy": 208.92412607407408
+                        "energy": 165.860776635489
                     }
                 },
                 "farmcalendar": {
                     "register_farm": {
                         "rtt": 0.05777429484001186,
-                        "energy": 218.72386
+                        "energy": 166.42975365625
                     },
                     "register_parcel": {
                         "rtt": 0.09903501163198962,
-                        "energy": 233.945539
+                        "energy": 166.61499294238283
                     },
                     "filter_parcels": {
                         "rtt": 0.039157880048012884,
-                        "energy": 227.79610133333333
+                        "energy": 166.49451387565105
                     },
                     "register_activity_type": {
                         "rtt": 0.03882621771196136,
-                        "energy": 235.510302
+                        "energy": 166.7500143574219
                     },
                     "register_gen_activity": {
                         "rtt": 0.056817935638013295,
-                        "energy": 229.58561049999997
+                        "energy": 166.58618124707033
                     },
                     "register_obs": {
                         "rtt": 0.048379677726024965,
-                        "energy": 228.123473
+                        "energy": 166.51583527734377
                     },
                     "monthly_activities": {
                         "rtt": 5.968503729626676,
-                        "energy": 229.1295497142857
+                        "energy": 166.44277889732143
                     },
                     "get_activity": {
                         "rtt": 2.124030164603349,
-                        "energy": 231.4556016
+                        "energy": 166.51546801875
                     },
                     "register_crop": {
                         "rtt": 0.07871552947602323,
-                        "energy": 217.856509
+                        "energy": 166.50500718359376
                     }
                 },
                 "weather": {
                     "list_locations": {
                         "rtt": 0.0028696764280393837,
-                        "energy": 172.08995000000002
+                        "energy": 165.89012706933596
                     },
                     "get_locations_by_coord": {
                         "rtt": 0.00284639116791368,
-                        "energy": 184.81109800000002
+                        "energy": 165.86172703125
                     },
                     "add_locations": {
                         "rtt": 0.0870312143038318,
-                        "energy": 176.54809
+                        "energy": 165.81918193359377
                     },
                     "get_hourly_forecast": {
                         "rtt": 0.0052813321040812294,
-                        "energy": 177.70676500000002
+                        "energy": 165.87322972558596
                     },
                     "get_hourly_spray_forecast": {
                         "rtt": 0.005398791375955625,
-                        "energy": 174.422749
+                        "energy": 165.81510200097657
                     },
                     "get_daily_forecast": {
                         "rtt": 0.002145464288034418,
-                        "energy": 169.76156500000002
+                        "energy": 165.81683053027345
                     },
                     "get_hourly_history": {
                         "rtt": 0.005979181908100145,
-                        "energy": 179.110417
+                        "energy": 165.9239756386719
                     },
                     "get_daily_history": {
                         "rtt": 0.003841841443958401,
-                        "energy": 170.59507533333334
+                        "energy": 165.83853485221354
                     }
                 },
                 "irrigation": {
                     "upload_data": {
                         "rtt": 86.35025582722398,
-                        "energy": 215.62234188095238
+                        "energy": 166.28075647323755
                     },
                     "list_datasets": {
                         "rtt": 0.016636047879961553,
-                        "energy": 174.40730000000002
+                        "energy": 165.85637764257814
                     },
                     "eto_option_types": {
                         "rtt": 0.004741212616150733,
-                        "energy": 210.284292
+                        "energy": 165.87056796289065
                     },
                     "get_dataset": {
                         "rtt": 12.863245731533729,
-                        "energy": 211.2734694
+                        "energy": 165.89661573554687
                     },
                     "analyse_dataset": {
                         "rtt": 2.1040808258998975,
-                        "energy": 217.31579399999998
+                        "energy": 166.07359903125
                     },
                     "irrigation_datapoints": {
                         "rtt": 2.1810688028996084,
-                        "energy": 197.274027
+                        "energy": 166.0014447871094
                     },
                     "delete_dataset": {
                         "rtt": 0.03814412493314497,
-                        "energy": 171.639722
+                        "energy": 165.90218151367188
                     }
                 }
             }
@@ -485,7 +485,8 @@
         "meta": {
             "device_id": "Intel-S9200WK-112-cores-VM-32-CPU",
             "iddle_energy": 165.8,
-            "max_energy": 209.94
+            "max_energy": 209.94,
+            "cpus": 32
         }
     },
     "edge": {
@@ -494,155 +495,155 @@
                 "irrigation": {
                     "upload_data": {
                         "rtt": 48.66081465299985,
-                        "energy": 8.477698
+                        "energy": 3.4506745
                     },
                     "list_datasets": {
                         "rtt": 0.027058408400080225,
-                        "energy": 3.0603800000000003
+                        "energy": 2.75637875
                     },
                     "get_dataset": {
                         "rtt": 8.769276504200025,
-                        "energy": 6.260571666666667
+                        "energy": 2.928837291666667
                     },
                     "analyse_dataset": {
                         "rtt": 0.34241607959993414,
-                        "energy": 6.115100000000001
+                        "energy": 2.9422343750000004
                     },
                     "irrigation_datapoints": {
                         "rtt": 0.3508661191999636,
-                        "energy": 3.8914
+                        "energy": 2.7910431250000003
                     },
                     "delete_dataset": {
                         "rtt": 0.033466205799959424,
-                        "energy": 2.7051800000000004
+                        "energy": 2.700393125
                     }
                 },
                 "weather": {
                     "list_locations": {
                         "rtt": 0.012530307199972413,
-                        "energy": 2.7884300000000004
+                        "energy": 2.711539375
                     },
                     "get_locations_by_coord": {
                         "rtt": 0.010684936299981018,
-                        "energy": 3.8266500000000003
+                        "energy": 2.7805443750000003
                     },
                     "add_locations": {
                         "rtt": 0.29430896080007185,
-                        "energy": 2.8979500000000002
+                        "energy": 2.72021125
                     },
                     "get_hourly_forecast": {
                         "rtt": 0.023607935899985933,
-                        "energy": 2.866315
+                        "energy": 2.7138634375
                     },
                     "get_hourly_spray_forecast": {
                         "rtt": 0.029804412000044068,
-                        "energy": 3.075365
+                        "energy": 2.751314375
                     },
                     "get_daily_forecast": {
                         "rtt": 0.008817661700004465,
-                        "energy": 2.7996533333333335
+                        "energy": 2.7115470833333335
                     },
                     "get_hourly_history": {
                         "rtt": 0.02208537290002823,
-                        "energy": 3.32123
+                        "energy": 2.832275
                     },
                     "get_daily_history": {
                         "rtt": 0.016673480000031306,
-                        "energy": 2.782325
+                        "energy": 2.710521875
                     }
                 },
                 "pestanddisease": {
                     "register_disease": {
                         "rtt": 0.057764061000034415,
-                        "energy": 3.04299
+                        "energy": 2.7632700000000003
                     },
                     "list_disease": {
                         "rtt": 0.02391497419994266,
-                        "energy": 6.511370000000001
+                        "energy": 2.9590925
                     },
                     "upload_data": {
                         "rtt": 6.557503690600152,
-                        "energy": 6.870732500000001
+                        "energy": 3.09373203125
                     },
                     "get_parcel_data": {
                         "rtt": 0.114617492600064,
-                        "energy": 4.0571600000000005
+                        "energy": 2.813058125
                     },
                     "calculate_gdd": {
                         "rtt": 0.19690178739992917,
-                        "energy": 4.43826
+                        "energy": 2.908749375
                     },
                     "calculate_risk": {
                         "rtt": 0.4305565642000147,
-                        "energy": 5.651675000000001
+                        "energy": 2.9226706250000003
                     },
                     "fuzzy_risk_calculate": {
                         "rtt": 0.39811597400012033,
-                        "energy": 3.0466900000000003
+                        "energy": 2.785631875
                     }
                 },
                 "farmcalendar": {
                     "register_farm": {
                         "rtt": 0.07407023920004577,
-                        "energy": 3.2672100000000004
+                        "energy": 2.7728437500000003
                     },
                     "register_parcel": {
                         "rtt": 0.08111828749997585,
-                        "energy": 3.6916
+                        "energy": 2.8507403125
                     },
                     "filter_parcels": {
                         "rtt": 0.07893932560000394,
-                        "energy": 3.36674
+                        "energy": 2.78218625
                     },
                     "register_activity_type": {
                         "rtt": 0.0829110075999779,
-                        "energy": 3.8281300000000003
+                        "energy": 2.838565
                     },
                     "register_gen_activity": {
                         "rtt": 0.07657999459995608,
-                        "energy": 3.32789
+                        "energy": 2.7827135000000003
                     },
                     "register_obs": {
                         "rtt": 0.10955181370002265,
-                        "energy": 3.448214
+                        "energy": 2.7973655
                     },
                     "monthly_activities": {
                         "rtt": 0.14552944789998037,
-                        "energy": 3.6941900000000003
+                        "energy": 2.84989625
                     },
                     "get_activity": {
                         "rtt": 0.18131696579998788,
-                        "energy": 3.93802
+                        "energy": 2.838935
                     },
                     "register_crop": {
                         "rtt": 0.07545467449995158,
-                        "energy": 3.118285
+                        "energy": 2.7500425
                     }
                 },
                 "reporting": {
                     "standalone_report": {
                         "rtt": 0.3848554451998098,
-                        "energy": 14.9828116
+                        "energy": 13.26576939328125
                     },
                     "irrigation_report": {
                         "rtt": 0.27254805165021023,
-                        "energy": 14.476378666666667
+                        "energy": 13.26533006234375
                     },
                     "fertilization_report": {
                         "rtt": 0.261231284850328,
-                        "energy": 14.453131600000003
+                        "energy": 13.26529488828125
                     },
                     "pesticides_report": {
                         "rtt": 0.2614309507499456,
-                        "energy": 14.68566112
+                        "energy": 13.265848017656252
                     },
                     "animal_report": {
                         "rtt": 0.3174000848995092,
-                        "energy": 14.720031466666667
+                        "energy": 13.265539497447918
                     },
                     "compost_report": {
                         "rtt": 0.3342153319498721,
-                        "energy": 14.045631120000001
+                        "energy": 13.264838142734376
                     }
                 }
             },
@@ -650,155 +651,155 @@
                 "weather": {
                     "list_locations": {
                         "rtt": 0.010316088366683593,
-                        "energy": 3.4381500000000003
+                        "energy": 2.768056875
                     },
                     "get_locations_by_coord": {
                         "rtt": 0.012493610544470356,
-                        "energy": 5.120355
+                        "energy": 2.8802362500000003
                     },
                     "add_locations": {
                         "rtt": 2.2298381833110903,
-                        "energy": 6.434410000000001
+                        "energy": 2.975095
                     },
                     "get_hourly_forecast": {
                         "rtt": 0.024540428611089737,
-                        "energy": 4.740365000000001
+                        "energy": 2.8319628125
                     },
                     "get_hourly_spray_forecast": {
                         "rtt": 0.02273341781112524,
-                        "energy": 4.5044900000000005
+                        "energy": 2.8169431250000003
                     },
                     "get_daily_forecast": {
                         "rtt": 0.00805102387778081,
-                        "energy": 4.1104400000000005
+                        "energy": 2.8359865625
                     },
                     "get_hourly_history": {
                         "rtt": 0.023270294311103296,
-                        "energy": 4.79309
+                        "energy": 2.8813925
                     },
                     "get_daily_history": {
                         "rtt": 0.013972281522233567,
-                        "energy": 3.2770150000000005
+                        "energy": 2.7578125
                     }
                 },
                 "pestanddisease": {
                     "register_disease": {
                         "rtt": 0.1409162852666163,
-                        "energy": 8.12531
+                        "energy": 3.3625775000000004
                     },
                     "list_disease": {
                         "rtt": 0.279563999755515,
-                        "energy": 6.21796
+                        "energy": 2.92348
                     },
                     "upload_data": {
                         "rtt": 67.36047211206667,
-                        "energy": 7.158181627906978
+                        "energy": 3.1207954069767445
                     },
                     "get_parcel_data": {
                         "rtt": 3.172495374600011,
-                        "energy": 7.25988
+                        "energy": 3.14622
                     },
                     "calculate_gdd": {
                         "rtt": 4.637227612288896,
-                        "energy": 7.052556666666667
+                        "energy": 3.0943891666666667
                     },
                     "calculate_risk": {
                         "rtt": 15.781258123644431,
-                        "energy": 6.788056
+                        "energy": 3.0318853750000003
                     },
                     "fuzzy_risk_calculate": {
                         "rtt": 14.73311702873331,
-                        "energy": 6.231526666666667
+                        "energy": 2.937856041666667
                     }
                 },
                 "reporting": {
                     "standalone_report": {
                         "rtt": 23.766954321400164,
-                        "energy": 16.810352058181817
+                        "energy": 13.267921939318184
                     },
                     "irrigation_report": {
                         "rtt": 14.614291778566834,
-                        "energy": 16.815075611428572
+                        "energy": 13.268069550357144
                     },
                     "fertilization_report": {
                         "rtt": 14.922013964800165,
-                        "energy": 16.811998422857144
+                        "energy": 13.267973388214287
                     },
                     "pesticides_report": {
                         "rtt": 13.56612130386684,
-                        "energy": 16.826779017142858
+                        "energy": 13.268435281785715
                     },
                     "animal_report": {
                         "rtt": 18.556877217349694,
-                        "energy": 16.81054110222222
+                        "energy": 13.267927846944445
                     },
                     "compost_report": {
                         "rtt": 20.034242831266663,
-                        "energy": 16.81850592
+                        "energy": 13.268176747500002
                     }
                 },
                 "irrigation": {
                     "upload_data": {
                         "rtt": 79.3819207560266,
-                        "energy": 8.35077875
+                        "energy": 3.42731478125
                     },
                     "list_datasets": {
                         "rtt": 0.041357705119989985,
-                        "energy": 6.3406150000000014
+                        "energy": 3.1563025000000002
                     },
                     "get_dataset": {
                         "rtt": 27.043796043266592,
-                        "energy": 6.5236725
+                        "energy": 2.9727087890625
                     },
                     "analyse_dataset": {
                         "rtt": 5.161623582466624,
-                        "energy": 7.109166666666667
+                        "energy": 3.108541666666667
                     },
                     "irrigation_datapoints": {
                         "rtt": 5.882967092999934,
-                        "energy": 5.7276175
+                        "energy": 2.9364184375
                     },
                     "delete_dataset": {
                         "rtt": 0.04188110720000016,
-                        "energy": 2.70555
+                        "energy": 2.70069375
                     }
                 },
                 "farmcalendar": {
                     "register_farm": {
                         "rtt": 0.11296355771109019,
-                        "energy": 9.72038
+                        "energy": 3.7613450000000004
                     },
                     "register_parcel": {
                         "rtt": 0.5120541712555475,
-                        "energy": 9.232165000000002
+                        "energy": 3.6392912500000003
                     },
                     "filter_parcels": {
                         "rtt": 0.9887166493555873,
-                        "energy": 8.921673333333334
+                        "energy": 3.5616683333333334
                     },
                     "register_activity_type": {
                         "rtt": 0.08746376882220122,
-                        "energy": 9.64046
+                        "energy": 3.741365
                     },
                     "register_gen_activity": {
                         "rtt": 0.4482814381444718,
-                        "energy": 10.026555
+                        "energy": 3.8378887500000003
                     },
                     "register_obs": {
                         "rtt": 0.41020787762775196,
-                        "energy": 9.330770000000001
+                        "energy": 3.6639425
                     },
                     "monthly_activities": {
                         "rtt": 10.45599485560665,
-                        "energy": 8.447333333333333
+                        "energy": 3.4430833333333335
                     },
                     "get_activity": {
                         "rtt": 9.71866260616002,
-                        "energy": 8.161405555555556
+                        "energy": 3.371601388888889
                     },
                     "register_crop": {
                         "rtt": 0.2486681547444227,
-                        "energy": 6.724675
+                        "energy": 3.3592590625
                     }
                 }
             },
@@ -806,155 +807,155 @@
                 "farmcalendar": {
                     "register_farm": {
                         "rtt": 1.3757207814799768,
-                        "energy": 9.094525
+                        "energy": 3.60488125
                     },
                     "register_parcel": {
                         "rtt": 3.2285192886799994,
-                        "energy": 9.468632
+                        "energy": 3.6984080000000006
                     },
                     "filter_parcels": {
                         "rtt": 7.697995739891998,
-                        "energy": 8.047363333333333
+                        "energy": 3.3430908333333336
                     },
                     "register_activity_type": {
                         "rtt": 0.9277679167199967,
-                        "energy": 10.033215
+                        "energy": 3.8395537500000003
                     },
                     "register_gen_activity": {
                         "rtt": 6.216864509298035,
-                        "energy": 9.676128000000002
+                        "energy": 3.7502820000000003
                     },
                     "register_obs": {
                         "rtt": 6.069337121907987,
-                        "energy": 9.551475
+                        "energy": 3.7191187500000003
                     },
                     "monthly_activities": {
                         "rtt": 23.36006194652334,
-                        "energy": 8.3743052
+                        "energy": 3.4248263000000003
                     },
                     "get_activity": {
                         "rtt": 22.809378090286668,
-                        "energy": 8.22455705882353
+                        "energy": 3.3873892647058828
                     },
                     "register_crop": {
                         "rtt": 2.579574107707973,
-                        "energy": 9.4316875
+                        "energy": 3.7326873437500003
                     }
                 },
                 "reporting": {
                     "standalone_report": {
                         "rtt": 55.28841474537583,
-                        "energy": 16.837289625806452
+                        "energy": 13.268763738306452
                     },
                     "irrigation_report": {
                         "rtt": 35.70872109934818,
-                        "energy": 16.888305973333335
+                        "energy": 13.270357999166668
                     },
                     "fertilization_report": {
                         "rtt": 36.175083603113876,
-                        "energy": 16.878284091428572
+                        "energy": 13.270044815357144
                     },
                     "pesticides_report": {
                         "rtt": 33.71290177743012,
-                        "energy": 16.871526887999998
+                        "energy": 13.269833652750002
                     },
                     "animal_report": {
                         "rtt": 43.98386787719384,
-                        "energy": 16.8566287552
+                        "energy": 13.269368086100002
                     },
                     "compost_report": {
                         "rtt": 47.12149872310191,
-                        "energy": 16.713930085925927
+                        "energy": 13.268862130839121
                     }
                 },
                 "weather": {
                     "list_locations": {
                         "rtt": 0.011225024860064877,
-                        "energy": 4.870050000000001
+                        "energy": 2.978956875
                     },
                     "get_locations_by_coord": {
                         "rtt": 0.010120015332013281,
-                        "energy": 5.16124
+                        "energy": 2.89781125
                     },
                     "add_locations": {
                         "rtt": 2.315781544808,
-                        "energy": 6.472335
+                        "energy": 2.94933375
                     },
                     "get_hourly_forecast": {
                         "rtt": 0.14878839371198774,
-                        "energy": 6.65197
+                        "energy": 2.9942425000000004
                     },
                     "get_hourly_spray_forecast": {
                         "rtt": 0.3720932419320125,
-                        "energy": 5.4544033333333335
+                        "energy": 2.8766133333333337
                     },
                     "get_daily_forecast": {
                         "rtt": 0.008067909576027887,
-                        "energy": 5.238385000000001
+                        "energy": 2.9147734375
                     },
                     "get_hourly_history": {
                         "rtt": 0.30838090794401796,
-                        "energy": 6.42886
+                        "energy": 3.02449
                     },
                     "get_daily_history": {
                         "rtt": 0.014652603416019701,
-                        "energy": 4.566835000000001
+                        "energy": 2.8811265625
                     }
                 },
                 "irrigation": {
                     "upload_data": {
                         "rtt": 124.19039926230666,
-                        "energy": 8.397423653846154
+                        "energy": 3.433014026442308
                     },
                     "list_datasets": {
                         "rtt": 0.33158464961322653,
-                        "energy": 8.11347
+                        "energy": 3.4478625000000003
                     },
                     "get_dataset": {
                         "rtt": 43.40237967225006,
-                        "energy": 6.546531935483872
+                        "energy": 2.9754851411290324
                     },
                     "analyse_dataset": {
                         "rtt": 8.60367347514297,
-                        "energy": 7.00199
+                        "energy": 3.0817475
                     },
                     "irrigation_datapoints": {
                         "rtt": 8.207791868107051,
-                        "energy": 6.355168333333333
+                        "energy": 3.0129814583333334
                     },
                     "delete_dataset": {
                         "rtt": 0.6072679581069289,
-                        "energy": 3.4762600000000003
+                        "energy": 2.8387731250000003
                     }
                 },
                 "pestanddisease": {
                     "register_disease": {
                         "rtt": 2.4392635194080503,
-                        "energy": 8.09645
+                        "energy": 3.3553625
                     },
                     "list_disease": {
                         "rtt": 7.256808390415972,
-                        "energy": 7.167935
+                        "energy": 3.1232337500000003
                     },
                     "upload_data": {
                         "rtt": 200.115592885328,
-                        "energy": 7.211743
+                        "energy": 3.1341857500000003
                     },
                     "get_parcel_data": {
                         "rtt": 11.44129704975996,
-                        "energy": 7.2172375
+                        "energy": 3.1362964843750003
                     },
                     "calculate_gdd": {
                         "rtt": 13.245078198352013,
-                        "energy": 7.48669
+                        "energy": 3.2029225
                     },
                     "calculate_risk": {
                         "rtt": 38.28341266338405,
-                        "energy": 6.829377600000001
+                        "energy": 3.038724825
                     },
                     "fuzzy_risk_calculate": {
                         "rtt": 39.99045650752794,
-                        "energy": 6.572927037037038
+                        "energy": 2.997701828703704
                     }
                 }
             }
@@ -962,7 +963,8 @@
         "meta": {
             "device_id": "RaspberryPi4b-4gb",
             "iddle_energy": 2.7,
-            "max_energy": 6.4
+            "max_energy": 6.4,
+            "cpus": 4
         }
     }
 }
