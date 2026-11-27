@@ -60,11 +60,20 @@ def read_benchmark_results(eval_name):
             result_dict[setup_name] = setup_result_dict
 
     return result_dict
+#
 
+    # [
+    #     ('cloud', 'Intel-S9200WK-112-cores-VM-32-CPU'),
+    #     ('edge', 'RaspberryPi4b-4gb')
+    # ],
 
-def prepare_evals_dataframe(raw_results):
+def prepare_evals_dataframe(raw_results, setup_devices):
     data = []
+
+    setup_devices_dict = {s: d for s, d in setup_devices}
     for setup, workloads in raw_results.items():
+        device_profile = get_device_energy_profile(setup_devices_dict[setup])
+        total_cpus = device_profile['cpus']
         for workload, services in workloads.items():
             for service_name, evaluations in services.items():
                 for eval_key, eval_data in evaluations.items():
@@ -85,10 +94,14 @@ def prepare_evals_dataframe(raw_results):
                             print(task_data['stats'])
                             continue
 
-                        s_cpu = task_data['stats'][s_container_name]['cpu_avg']
+                        s_cpu = task_data['stats'][s_container_name]['cpu_avg'] / total_cpus
                         s_mem = task_data['stats'][s_container_name]['mem_avg']
                         db_cpu = task_data['stats'][db_container_name]['cpu_avg']
                         db_mem = task_data['stats'][db_container_name]['mem_avg']
+
+                        t_cpu = min(s_cpu + db_cpu, 100)
+                        t_mem = min(s_mem + db_mem, 100)
+
                         task_name_clean = task_name.replace('generate_and_wait_', '')
                         task_name_clean = task_name_clean.replace('get_locations_by_coordinates', 'get_locations_by_coord')
                         row = {
@@ -100,6 +113,8 @@ def prepare_evals_dataframe(raw_results):
                             'RTT_AVG': task_data['request_times_avg'],
                             # 'RTT_STD': task_data['request_times_std'],
                             'P99_RTT': task_data['request_times_p99'],
+                            'T_CPU': t_cpu,
+                            'T_MEM': t_mem,
                             'S_CPU%': s_cpu,
                             'S_MEM%': s_mem,
                             'DB_CPU%': db_cpu,
@@ -440,13 +455,14 @@ def create_tasks_energy_profile(df_eval, setup_devices):
     profile = {}
     for setup, device_name in setup_devices:
         device_profile = get_device_energy_profile(device_name)
+        total_cpus = device_profile['cpus']
         tasks = {}
         setup_df = df_eval[df_eval['setup'] == setup]
         for _, row in setup_df.iterrows():
-            total_cpu = row['S_CPU%'] + row['DB_CPU%']
+            total_cpu_perc = (row['S_CPU%'] + row['DB_CPU%']) / total_cpus
             energy = row['energy']
             if pd.isna(row['energy']):
-                energy = energy_from_cpu_estimation(device_profile, total_cpu)
+                energy = energy_from_cpu_estimation(device_profile, total_cpu_perc)
 
             task_profile = {
                 'rtt': row['RTT_AVG'],
@@ -467,7 +483,8 @@ def create_tasks_energy_profile(df_eval, setup_devices):
             'meta': {
                 'device_id': device_profile['id'],
                 'iddle_energy': device_profile['p_idle'],
-                'max_energy': device_profile['p_max']
+                'max_energy': device_profile['p_max'],
+                'cpus': total_cpus
             }
         }
     return profile
@@ -493,7 +510,8 @@ def get_device_energy_profile(profile_id):
         'Intel-S9200WK-112-cores-VM-32-CPU': { #intells S920WK public tech specs pdf document. https://cdrdv2-public.intel.com/841193/intel-server-system-s9200wk-tps.pdf
             'id': 'Intel-S9200WK-112-cores-VM-32-CPU',
             'p_max': 209.94, # 32 CPUs as 28% of the total max cpu usage energy consumption of 320.30w
-            'p_idle': 165.8
+            'p_idle': 165.8,
+            'cpus': 32,
         },
         'Cloud-Dinita et al 2013': {
             'id': 'Dinita et al 2013',
@@ -512,7 +530,8 @@ def get_device_energy_profile(profile_id):
              # Analog Integrated Circuits and Signal Processing, 2025
             'id': 'RaspberryPi4b-4gb',
             'p_max': 6.4,
-            'p_idle': 2.7
+            'p_idle': 2.7,
+            'cpus': 4,
         },
     }
 
