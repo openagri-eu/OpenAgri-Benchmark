@@ -96,7 +96,7 @@ def prepare_evals_dataframe(raw_results, setup_devices):
 
                         s_cpu = task_data['stats'][s_container_name]['cpu_avg'] / total_cpus
                         s_mem = task_data['stats'][s_container_name]['mem_avg']
-                        db_cpu = task_data['stats'][db_container_name]['cpu_avg']
+                        db_cpu = task_data['stats'][db_container_name]['cpu_avg'] / total_cpus
                         db_mem = task_data['stats'][db_container_name]['mem_avg']
 
                         t_cpu = min(s_cpu + db_cpu, 100)
@@ -385,19 +385,37 @@ def plot_p99_rtt(df, setup=''):
         plt.subplots_adjust(top=0.95)
         plt.show()
 
+from pathlib import Path
+import datetime
+import json
+
+
+from matplotlib.patches import Patch
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
 
 def plot_p99_rtt_distribution_violin(df, setup):
     """
     Plot P99 RTT distribution using violin plots for all services in a single plot.
     Shows the full distribution of P99 RTT values per service.
-    """
-    # Aggregate P99 RTT data (keep all values, not just mean)
-    # Assuming you want the distribution of individual measurements
-    # If you already have aggregated data, use that instead
 
+    Y-axis upper limit is fixed per workload to the maximum observed P99_RTT
+    across ALL setups present in the passed-in `df` — so plots for different
+    setups (same workload) share identical y-axis scaling.
+
+    Note: this requires the full multi-setup dataframe to be passed in each
+    call. If `df` contains only one setup, the limit falls back to that
+    setup's own maximum (best effort).
+    """
+    # --- Compute per-workload upper limits from ALL setups BEFORE filtering ---
+    workload_upper = df['P99_RTT'].max()
 
     df = df[df['setup'] == setup]
     all_services = sorted(df['service'].unique())
+
     for workload in ['low', 'medium', 'high']:
         if workload not in df['workload'].unique():
             continue
@@ -437,19 +455,22 @@ def plot_p99_rtt_distribution_violin(df, setup):
                     ha='center', va='bottom', fontsize=9,
                     color='darkblue', fontweight='bold')
 
+        upper = workload_upper * 1.15  # 15% headroom above the top of the highest violin
         # Set labels and title
         ax.set_xticks(positions)
         ax.set_xticklabels(services, rotation=45, ha='right')
-        ax.set_ylabel('P99 RTT (s)')
-        ax.set_title(f'{setup}: P99 RTT Distribution by Service – Workload: {workload}', weight='bold')
+        ax.set_ylabel(f'P99 RTT (s) – log scale (0 to {upper:.3g})')
+        ax.set_title(f'{setup.capitalize()}: P99 RTT Distribution by Service – Workload: {workload.capitalize()}', weight='bold')
         ax.grid(axis='y', alpha=0.3, linestyle='--')
 
         # Use log scale if data spans multiple orders of magnitude
         ax.set_yscale('log')
 
+        if upper is not None and np.isfinite(upper) and upper > 0:
+            ax.set_ylim(top=upper)
+
         plt.tight_layout()
         plt.show()
-
 
 def create_tasks_energy_profile(df_eval, setup_devices):
     profile = {}
@@ -832,3 +853,141 @@ def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case):
     fig.tight_layout()
 
     return fig, ax
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+
+
+def _unify_violin_lines(parts, color='C0', lw=1.0):
+    """Force all internal violin traces to one colour, overriding the cycle."""
+    for key in ('cmeans', 'cmedians', 'cbars', 'cmins', 'cmaxes'):
+        art = parts.get(key)
+        if art is not None:
+            art.set_color(color)
+            art.set_linewidth(lw)
+
+
+def plot_resource_dist_combined(df, setup):
+    """
+    Violin distribution of BOTH total CPU and total MEM (Service + DB)
+    per service, overlaid on the same plot.
+
+    Encoding:
+        - Colour  = service identity (Set3, matches plot_p99_rtt_distribution_violin)
+        - Pattern = resource: CPU = solid, MEM = hatched ('///')
+        - Internal violin traces (mean/median/extrema/bars) are pinned to the
+          same colour on both resources so the only difference is the fill.
+    """
+    df = df[df['setup'] == setup].copy()
+    if df.empty or 'T_CPU' not in df.columns or 'T_MEM' not in df.columns:
+        return
+
+    all_services = sorted(df['service'].unique())
+    n_all = len(all_services)
+    service_colors = {
+        svc: plt.cm.Set3(i / max(n_all, 1))
+        for i, svc in enumerate(all_services)
+    }
+
+    # Colour used for all internal traces — matches matplotlib's default C0,
+    # i.e. what CPU violins used to show before the cycle shifted for MEM.
+    TRACE_COLOR = 'C0'
+
+    for workload in ['low', 'medium', 'high']:
+        df_wl = df[df['workload'] == workload]
+        if df_wl.empty:
+            continue
+
+        positions        = []
+        tick_labels      = []
+        cpu_data, cpu_positions, cpu_services = [], [], []
+        mem_data, mem_positions, mem_services = [], [], []
+
+        for i, service in enumerate(all_services):
+            svc_df = df_wl[df_wl['service'] == service]
+            cpu_vals = svc_df['T_CPU'].dropna().values
+            mem_vals = svc_df['T_MEM'].dropna().values
+            if len(cpu_vals) == 0 and len(mem_vals) == 0:
+                continue
+            positions.append(i)
+            tick_labels.append(service)
+            if len(cpu_vals):
+                cpu_data.append(cpu_vals)
+                cpu_positions.append(i - 0.18)
+                cpu_services.append(service)
+            if len(mem_vals):
+                mem_data.append(mem_vals)
+                mem_positions.append(i + 0.18)
+                mem_services.append(service)
+
+        if not positions:
+            continue
+
+        fig, ax = plt.subplots(figsize=(12, 7))
+
+        # ---------- CPU violins — solid ----------
+        if cpu_data:
+            parts_cpu = ax.violinplot(
+                cpu_data, positions=cpu_positions,
+                showmeans=True, showmedians=True, showextrema=True,
+                widths=0.32,
+            )
+            for i, pc in enumerate(parts_cpu['bodies']):
+                pc.set_facecolor(service_colors[cpu_services[i]])
+                pc.set_alpha(0.75)
+                pc.set_edgecolor('black')
+                pc.set_linewidth(0.5)
+            _unify_violin_lines(parts_cpu, color=TRACE_COLOR)
+
+        # ---------- MEM violins — striped ----------
+        if mem_data:
+            parts_mem = ax.violinplot(
+                mem_data, positions=mem_positions,
+                showmeans=True, showmedians=True, showextrema=True,
+                widths=0.32,
+            )
+            for i, pc in enumerate(parts_mem['bodies']):
+                pc.set_facecolor(service_colors[mem_services[i]])
+                pc.set_alpha(0.75)
+                pc.set_edgecolor('black')
+                pc.set_linewidth(0.5)
+                pc.set_hatch('///')
+            _unify_violin_lines(parts_mem, color=TRACE_COLOR)
+
+        # ---------- Mean annotations (same colour for both resources) ----------
+        for pos, data in zip(cpu_positions, cpu_data):
+            m = float(np.mean(data))
+            ax.text(pos, m, f'{m:.1f}', ha='center', va='bottom',
+                    fontsize=8, color='darkblue', fontweight='bold')
+        for pos, data in zip(mem_positions, mem_data):
+            m = float(np.mean(data))
+            ax.text(pos, m, f'{m:.1f}', ha='center', va='bottom',
+                    fontsize=8, color='darkblue', fontweight='bold')
+
+        # ---------- Axes ----------
+        ax.set_xticks(positions)
+        ax.set_xticklabels(tick_labels, rotation=45, ha='right')
+        ax.set_ylabel('Total resource usage % (Service + DB)')
+        ax.set_ylim(0, 100)
+        ax.set_title(
+            f'{setup.capitalize()}: Total CPU & MEM Distribution by Service – '
+            f'Workload: {workload.capitalize()}',
+            weight='bold',
+        )
+        ax.grid(axis='y', alpha=0.3, linestyle='--')
+
+        # ---------- Resource legend only ----------
+        resource_handles = [
+            Patch(facecolor='lightgray', edgecolor='black', label='CPU (solid)'),
+            Patch(facecolor='lightgray', edgecolor='black', hatch='///',
+                  label='MEM (striped)'),
+        ]
+        ax.legend(
+            handles=resource_handles, title='Resource',
+            loc='upper right', frameon=True, fontsize=9,
+        )
+
+        plt.tight_layout()
+        plt.show()
