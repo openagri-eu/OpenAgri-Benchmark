@@ -224,3 +224,4 @@ openagri_benchmark.egg-info
 outputs/*
 bootstrap_sandbox/*
 openagri_benchmark/postprocessing/inputs/*
+*.zip
