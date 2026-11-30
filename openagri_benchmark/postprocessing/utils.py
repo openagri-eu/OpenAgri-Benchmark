@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import datetime
 import json
@@ -14,6 +15,7 @@ import seaborn as sns
 from openagri_benchmark.conf import (
     POSTPROCESSING_INPUT_DIR,
     POSTPROCESSING_TASK_PROFILES_DIR,
+    POSTPROCESSING_IMGS_DIR,
 )
 
 
@@ -224,7 +226,7 @@ def _re_calculate_stats(stats):
 
 
 
-def plot_resource(df, setup):
+def plot_resource(df, setup, y_limit=False):
     """
     Plot stacked CPU and memory bars per task, grouped by service.
     One row per service: left column = CPU, right column = memory.
@@ -259,7 +261,9 @@ def plot_resource(df, setup):
             ax_cpu.set_title(f'{service} CPU')
             ax_cpu.set_ylabel('Avg CPU %')
             ax_cpu.tick_params(axis='x', rotation=90)
-            ax_cpu.set_ylim(0, 100)
+            if not y_limit:
+                y_limit = 100
+            ax_cpu.set_ylim(0, y_limit)
 
             # --- Memory subplot (right) ---
             mem_data = mem_wl[mem_wl['service'] == service]
@@ -396,21 +400,19 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-
 def plot_p99_rtt_distribution_violin(df, setup):
     """
     Plot P99 RTT distribution using violin plots for all services in a single plot.
     Shows the full distribution of P99 RTT values per service.
 
-    Y-axis upper limit is fixed per workload to the maximum observed P99_RTT
-    across ALL setups present in the passed-in `df` — so plots for different
-    setups (same workload) share identical y-axis scaling.
+    Y-axis upper limit is fixed to the global P99_RTT max across ALL setups
+    present in the passed-in `df` — so plots for different setups share
+    identical y-axis scaling.
 
-    Note: this requires the full multi-setup dataframe to be passed in each
-    call. If `df` contains only one setup, the limit falls back to that
-    setup's own maximum (best effort).
+    Each workload's figure is saved as
+        POSTPROCESSING_IMGS_DIR/{setup}_p99_rtt_dist_{workload}.png
     """
-    # --- Compute per-workload upper limits from ALL setups BEFORE filtering ---
+    # --- Global upper limit, computed BEFORE filtering by setup ---
     workload_upper = df['P99_RTT'].max()
 
     df = df[df['setup'] == setup]
@@ -448,19 +450,23 @@ def plot_p99_rtt_distribution_violin(df, setup):
             pc.set_edgecolor('black')
             pc.set_linewidth(0.5)
 
-        # Annotate the median value on each violin
+        # Annotate the mean value on each violin
         for pos, data in zip(positions, data_for_violin):
             median_val = np.mean(data)
             ax.text(pos, median_val, f'{median_val:.3f}',
                     ha='center', va='bottom', fontsize=9,
                     color='darkblue', fontweight='bold')
 
-        upper = workload_upper * 1.15  # 15% headroom above the top of the highest violin
+        upper = workload_upper * 1.15  # 15% headroom above the highest violin
         # Set labels and title
         ax.set_xticks(positions)
         ax.set_xticklabels(services, rotation=45, ha='right')
         ax.set_ylabel(f'P99 RTT (s) – log scale (0 to {upper:.3g})')
-        ax.set_title(f'{setup.capitalize()}: P99 RTT Distribution by Service – Workload: {workload.capitalize()}', weight='bold')
+        ax.set_title(
+            f'{setup.capitalize()}: P99 RTT Distribution by Service – '
+            f'Workload: {workload.capitalize()}',
+            weight='bold',
+        )
         ax.grid(axis='y', alpha=0.3, linestyle='--')
 
         # Use log scale if data spans multiple orders of magnitude
@@ -470,6 +476,18 @@ def plot_p99_rtt_distribution_violin(df, setup):
             ax.set_ylim(top=upper)
 
         plt.tight_layout()
+
+        # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
+        setup_token = (str(setup).lower()
+                       .replace(' ', '_')
+                       .replace('/', '_')
+                       .replace('\\', '_'))
+        fname = os.path.join(
+            POSTPROCESSING_IMGS_DIR,
+            f"{setup_token}_p99_rtt_dist_{workload}.png",
+        )
+        fig.savefig(fname, bbox_inches='tight')
+
         plt.show()
 
 def create_tasks_energy_profile(df_eval, setup_devices):
@@ -868,8 +886,7 @@ def _unify_violin_lines(parts, color='C0', lw=1.0):
             art.set_color(color)
             art.set_linewidth(lw)
 
-
-def plot_resource_dist_combined(df, setup):
+def plot_resource_dist_combined(df, setup, y_limit=False):
     """
     Violin distribution of BOTH total CPU and total MEM (Service + DB)
     per service, overlaid on the same plot.
@@ -879,6 +896,9 @@ def plot_resource_dist_combined(df, setup):
         - Pattern = resource: CPU = solid, MEM = hatched ('///')
         - Internal violin traces (mean/median/extrema/bars) are pinned to the
           same colour on both resources so the only difference is the fill.
+
+    Each workload's figure is saved as
+        POSTPROCESSING_IMGS_DIR/{setup}_cpu_mem_dist_{workload}.png
     """
     df = df[df['setup'] == setup].copy()
     if df.empty or 'T_CPU' not in df.columns or 'T_MEM' not in df.columns:
@@ -956,7 +976,7 @@ def plot_resource_dist_combined(df, setup):
                 pc.set_hatch('///')
             _unify_violin_lines(parts_mem, color=TRACE_COLOR)
 
-        # ---------- Mean annotations (same colour for both resources) ----------
+        # ---------- Mean annotations ----------
         for pos, data in zip(cpu_positions, cpu_data):
             m = float(np.mean(data))
             ax.text(pos, m, f'{m:.1f}', ha='center', va='bottom',
@@ -970,7 +990,9 @@ def plot_resource_dist_combined(df, setup):
         ax.set_xticks(positions)
         ax.set_xticklabels(tick_labels, rotation=45, ha='right')
         ax.set_ylabel('Total resource usage % (Service + DB)')
-        ax.set_ylim(0, 100)
+        if not y_limit:
+            y_limit = 100
+        ax.set_ylim(0, y_limit)
         ax.set_title(
             f'{setup.capitalize()}: Total CPU & MEM Distribution by Service – '
             f'Workload: {workload.capitalize()}',
@@ -990,4 +1012,16 @@ def plot_resource_dist_combined(df, setup):
         )
 
         plt.tight_layout()
+
+        # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
+        setup_token = (str(setup).lower()
+                       .replace(' ', '_')
+                       .replace('/', '_')
+                       .replace('\\', '_'))
+        fname = os.path.join(
+            POSTPROCESSING_IMGS_DIR,
+            f"{setup_token}_cpu_mem_dist_{workload}.png",
+        )
+        fig.savefig(fname, bbox_inches='tight')
+
         plt.show()
