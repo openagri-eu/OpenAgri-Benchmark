@@ -18,6 +18,13 @@ from openagri_benchmark.conf import (
     POSTPROCESSING_IMGS_DIR,
 )
 
+# ---------- Font sizes (bumped for paper legibility) ----------
+FS_TITLE  = 24      # axes title
+FS_LABEL  = 22      # axis labels
+FS_TICK   = 20      # tick labels
+FS_LEGEND = 20      # legend entries + legend title
+FS_ANNOT  = 20      # mean annotations on violins
+
 
 
 def read_benchmark_results(eval_name):
@@ -225,16 +232,24 @@ def _re_calculate_stats(stats):
     return result
 
 
-
 def plot_resource(df, setup, y_limit=False):
     """
     Plot stacked CPU and memory bars per task, grouped by service.
     One row per service: left column = CPU, right column = memory.
+
+    Each workload's figure is saved as
+        POSTPROCESSING_IMGS_DIR/detailed_resource_{setup}_{workload}.png
     """
     df = df[df['setup'] == setup]
     # Aggregate means for CPU and memory
     cpu_agg = df.groupby(['workload', 'service', 'task'])[['S_CPU%', 'DB_CPU%']].mean().reset_index()
     mem_agg = df.groupby(['workload', 'service', 'task'])[['S_MEM%', 'DB_MEM%']].mean().reset_index()
+
+    # Filename-safe setup token (reused for every workload)
+    setup_token = (str(setup).lower()
+                   .replace(' ', '_')
+                   .replace('/', '_')
+                   .replace('\\', '_'))
 
     for workload in ['low', 'medium', 'high']:
         if workload not in cpu_agg['workload'].unique():
@@ -285,7 +300,7 @@ def plot_resource(df, setup, y_limit=False):
             Patch(facecolor='darkgreen',   label='DB MEM')
         ]
         fig.legend(handles=legend_elements, loc='lower center', ncol=4)
-        fig.suptitle(f'{setup} Resource Usage – Workload: {workload}', fontsize=14, weight='bold')
+        fig.suptitle(f'{setup.capitalize()} Resource Usage – Workload: {workload.capitalize()}', fontsize=14, weight='bold')
         plt.tight_layout()
         # ---- Move legend below the x-axis labels ----
         sns.move_legend(
@@ -298,6 +313,13 @@ def plot_resource(df, setup, y_limit=False):
         )
         plt.subplots_adjust(top=0.95)
 
+        # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
+        fname = os.path.join(
+            POSTPROCESSING_IMGS_DIR,
+            f"detailed_resource_{setup_token}_{workload}.png",
+        )
+        fig.savefig(fname, bbox_inches='tight', dpi=300)
+
         plt.show()
 
 
@@ -307,6 +329,9 @@ def plot_p99_rtt(df, setup=''):
     Plot P99 RTT (request round trip time) bars per task, grouped by service,
     with the average RTT (RTT_AVG) overlaid as a horizontal line + value per bar.
     One row per service.
+
+    Each workload's figure is saved as
+        POSTPROCESSING_IMGS_DIR/detailed_p99_rtt_{setup}_{workload}.png
     """
     df = df[df['setup'] == setup]
 
@@ -314,6 +339,12 @@ def plot_p99_rtt(df, setup=''):
     rtt_agg = (df.groupby(['workload', 'service', 'task'])[['P99_RTT', 'RTT_AVG']]
                  .mean()
                  .reset_index())
+
+    # Filename-safe setup token (reused for every workload)
+    setup_token = (str(setup).lower()
+                   .replace(' ', '_')
+                   .replace('/', '_')
+                   .replace('\\', '_'))
 
     for workload in ['low', 'medium', 'high']:
         if workload not in rtt_agg['workload'].unique():
@@ -383,24 +414,22 @@ def plot_p99_rtt(df, setup=''):
 
             ax.set_ylim(bottom=0.0001, top=80)
 
-        fig.suptitle(f'{setup} P99 Request Round Trip Time – Workload: {workload}',
+        fig.suptitle(f'{setup.capitalize()} P99 Request Round Trip Time – Workload: {workload.capitalize()}',
                      fontsize=14, weight='bold')
         plt.tight_layout()
         plt.subplots_adjust(top=0.95)
+
+        # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
+        fname = os.path.join(
+            POSTPROCESSING_IMGS_DIR,
+            f"detailed_p99_rtt_{setup_token}_{workload}.png",
+        )
+        fig.savefig(fname, bbox_inches='tight', dpi=300)
+
         plt.show()
 
-from pathlib import Path
-import datetime
-import json
 
-
-from matplotlib.patches import Patch
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-import seaborn as sns
-
-def plot_p99_rtt_distribution_violin(df, setup):
+def plot_p99_rtt_distribution_violin(df, setup, export=False):
     """
     Plot P99 RTT distribution using violin plots for all services in a single plot.
     Shows the full distribution of P99 RTT values per service.
@@ -408,6 +437,8 @@ def plot_p99_rtt_distribution_violin(df, setup):
     Y-axis upper limit is fixed to the global P99_RTT max across ALL setups
     present in the passed-in `df` — so plots for different setups share
     identical y-axis scaling.
+
+    Font sizes match plot_resource_dist_combined (paper-tuned).
 
     Each workload's figure is saved as
         POSTPROCESSING_IMGS_DIR/{setup}_p99_rtt_dist_{workload}.png
@@ -454,19 +485,24 @@ def plot_p99_rtt_distribution_violin(df, setup):
         for pos, data in zip(positions, data_for_violin):
             median_val = np.mean(data)
             ax.text(pos, median_val, f'{median_val:.3f}',
-                    ha='center', va='bottom', fontsize=9,
+                    ha='center', va='bottom', fontsize=FS_ANNOT,
                     color='darkblue', fontweight='bold')
 
         upper = workload_upper * 1.15  # 15% headroom above the highest violin
         # Set labels and title
         ax.set_xticks(positions)
-        ax.set_xticklabels(services, rotation=45, ha='right')
-        ax.set_ylabel(f'P99 RTT (s) – log scale (0 to {upper:.3g})')
-        ax.set_title(
-            f'{setup.capitalize()}: P99 RTT Distribution by Service – '
-            f'Workload: {workload.capitalize()}',
-            weight='bold',
-        )
+        ax.set_xticklabels(services, rotation=45, ha='right',
+                           fontsize=FS_TICK)
+        # ax.set_ylabel(f'P99 RTT (s) – log scale (0 to {upper:.3g})',
+        ax.set_ylabel(f'P99 RTT (s) – log scale',
+                      fontsize=FS_LABEL)
+        ax.tick_params(axis='y', labelsize=FS_TICK)
+        if not export:
+            ax.set_title(
+                f'{setup.capitalize()}: P99 RTT Distribution by Service – '
+                f'Workload: {workload.capitalize()}',
+                weight='bold', fontsize=FS_TITLE,
+            )
         ax.grid(axis='y', alpha=0.3, linestyle='--')
 
         # Use log scale if data spans multiple orders of magnitude
@@ -484,7 +520,7 @@ def plot_p99_rtt_distribution_violin(df, setup):
                        .replace('\\', '_'))
         fname = os.path.join(
             POSTPROCESSING_IMGS_DIR,
-            f"{setup_token}_p99_rtt_dist_{workload}.png",
+            f"p99_rtt_dist_{setup_token}_{workload}.png",
         )
         fig.savefig(fname, bbox_inches='tight')
 
@@ -886,7 +922,7 @@ def _unify_violin_lines(parts, color='C0', lw=1.0):
             art.set_color(color)
             art.set_linewidth(lw)
 
-def plot_resource_dist_combined(df, setup, y_limit=False):
+def plot_resource_dist_combined(df, setup, y_limit=False, export=False):
     """
     Violin distribution of BOTH total CPU and total MEM (Service + DB)
     per service, overlaid on the same plot.
@@ -897,12 +933,15 @@ def plot_resource_dist_combined(df, setup, y_limit=False):
         - Internal violin traces (mean/median/extrema/bars) are pinned to the
           same colour on both resources so the only difference is the fill.
 
+    Font sizes are tuned for paper publication (larger labels/ticks/legend).
+
     Each workload's figure is saved as
-        POSTPROCESSING_IMGS_DIR/{setup}_cpu_mem_dist_{workload}.png
+        POSTPROCESSING_IMGS_DIR/cpu_mem_dist_{setup}_{workload}.png
     """
     df = df[df['setup'] == setup].copy()
     if df.empty or 'T_CPU' not in df.columns or 'T_MEM' not in df.columns:
         return
+
 
     all_services = sorted(df['service'].unique())
     n_all = len(all_services)
@@ -980,24 +1019,28 @@ def plot_resource_dist_combined(df, setup, y_limit=False):
         for pos, data in zip(cpu_positions, cpu_data):
             m = float(np.mean(data))
             ax.text(pos, m, f'{m:.1f}', ha='center', va='bottom',
-                    fontsize=8, color='darkblue', fontweight='bold')
+                    fontsize=FS_ANNOT, color='darkblue', fontweight='bold')
         for pos, data in zip(mem_positions, mem_data):
             m = float(np.mean(data))
             ax.text(pos, m, f'{m:.1f}', ha='center', va='bottom',
-                    fontsize=8, color='darkblue', fontweight='bold')
+                    fontsize=FS_ANNOT, color='darkblue', fontweight='bold')
 
         # ---------- Axes ----------
         ax.set_xticks(positions)
-        ax.set_xticklabels(tick_labels, rotation=45, ha='right')
-        ax.set_ylabel('Total resource usage % (Service + DB)')
+        ax.set_xticklabels(tick_labels, rotation=45, ha='right',
+                           fontsize=FS_TICK)
+        ax.set_ylabel('Resource usage % (Service + DB)',
+                      fontsize=FS_LABEL)
+        ax.tick_params(axis='y', labelsize=FS_TICK)
         if not y_limit:
             y_limit = 100
         ax.set_ylim(0, y_limit)
-        ax.set_title(
-            f'{setup.capitalize()}: Total CPU & MEM Distribution by Service – '
-            f'Workload: {workload.capitalize()}',
-            weight='bold',
-        )
+        if not export:
+            ax.set_title(
+                f'{setup.capitalize()}: Total CPU & MEM Distribution by Service – '
+                f'Workload: {workload.capitalize()}',
+                weight='bold', fontsize=FS_TITLE,
+            )
         ax.grid(axis='y', alpha=0.3, linestyle='--')
 
         # ---------- Resource legend only ----------
@@ -1008,7 +1051,8 @@ def plot_resource_dist_combined(df, setup, y_limit=False):
         ]
         ax.legend(
             handles=resource_handles, title='Resource',
-            loc='upper right', frameon=True, fontsize=9,
+            loc='upper right', frameon=True,
+            fontsize=FS_LEGEND, title_fontsize=FS_LEGEND,
         )
 
         plt.tight_layout()
@@ -1020,8 +1064,8 @@ def plot_resource_dist_combined(df, setup, y_limit=False):
                        .replace('\\', '_'))
         fname = os.path.join(
             POSTPROCESSING_IMGS_DIR,
-            f"{setup_token}_cpu_mem_dist_{workload}.png",
+            f"cpu_mem_dist_{setup_token}_{workload}.png",
         )
-        fig.savefig(fname, bbox_inches='tight')
+        fig.savefig(fname, bbox_inches='tight', dpi=300)
 
         plt.show()
