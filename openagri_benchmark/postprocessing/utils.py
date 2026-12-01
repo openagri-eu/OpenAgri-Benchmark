@@ -534,7 +534,7 @@ def create_tasks_energy_profile(df_eval, setup_devices):
         tasks = {}
         setup_df = df_eval[df_eval['setup'] == setup]
         for _, row in setup_df.iterrows():
-            total_cpu_perc = (row['S_CPU%'] + row['DB_CPU%']) / total_cpus
+            total_cpu_perc = (row['S_CPU%'] + row['DB_CPU%'])
             energy = row['energy']
             if pd.isna(row['energy']):
                 energy = energy_from_cpu_estimation(device_profile, total_cpu_perc)
@@ -660,39 +660,6 @@ def create_task_profiling_json(df, profiling_id, setup_devices, mock_edge=False,
     profiling_file_path = Path(POSTPROCESSING_TASK_PROFILES_DIR) / f'{profiling_id}.json'
     tasks_profile = create_tasks_energy_profile(df, setup_devices)
 
-
-    if mock_edge:
-        import copy
-
-        # Deep copy so we don't mutate the original
-        edge_mocked = copy.deepcopy(tasks_profile['cloud']['tasks'])
-
-        # Scale every step's energy by 0.08 (8% of cloud)
-        for workflow, service_dict in edge_mocked.items():
-            for service, task_dict in service_dict.items():
-                for task, task_data in task_dict.items():
-                    task_data['rtt'] *= 1.5
-                    task_data['energy'] *= 0.08
-
-        tasks_profile['edge']['tasks'] = edge_mocked
-
-    if mock_edge_reporting:
-        import copy
-
-        # Deep copy so we don't mutate the original while looping it
-        mocked_copy = copy.deepcopy(tasks_profile['cloud']['tasks'])
-
-        # Scale every step's energy by 0.08 (8% of cloud)
-        for workflow, service_dict in mocked_copy.items():
-            task_dict = service_dict['reporting']
-            for task, task_data in task_dict.items():
-                task_data['rtt'] *= 1.5
-                task_data['energy'] *= 0.08
-
-            tasks_profile['edge']['tasks'][workflow]['reporting'] = task_dict
-
-
-
     with open(profiling_file_path, 'w') as f:
         json.dump(tasks_profile, f, indent=4)
     return profiling_file_path
@@ -783,6 +750,14 @@ def plot_use_case_processing_energy_by_step(results_by_setup, use_case):
         ncol=len(results_by_setup),
     )
 
+    # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
+    fname = os.path.join(
+        POSTPROCESSING_IMGS_DIR,
+        f"use_case_energy_by_step.png",
+    )
+    fig.savefig(fname, bbox_inches='tight', dpi=300)
+
+
     return fig, ax
 
 def plot_use_case_total_energy_by_setup(results_by_setup, use_case):
@@ -843,6 +818,12 @@ def plot_use_case_total_energy_by_setup(results_by_setup, use_case):
 
     sns.despine()
     fig.tight_layout()
+    # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
+    fname = os.path.join(
+        POSTPROCESSING_IMGS_DIR,
+        f"use_case_total_energy.png",
+    )
+    fig.savefig(fname, bbox_inches='tight', dpi=300)
 
     return fig, ax
 
@@ -905,6 +886,13 @@ def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case):
 
     sns.despine()
     fig.tight_layout()
+
+    # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
+    fname = os.path.join(
+        POSTPROCESSING_IMGS_DIR,
+        f"use_case_proc_time.png",
+    )
+    fig.savefig(fname, bbox_inches='tight', dpi=300)
 
     return fig, ax
 
