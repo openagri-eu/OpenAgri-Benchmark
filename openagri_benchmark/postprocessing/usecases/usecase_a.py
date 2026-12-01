@@ -35,32 +35,32 @@ class UseCaseA(BaseUseCase):
                 'func': self.farm_parcel_and_crop_creation_step,
             },
             2: {
-                'name': 'March-April',
-                'func': self.march_april_budbreak_weed_first_disease_monitoring_step,
+                'name': 'March',
+                'func': self.march_budbreak_weed_first_disease_monitoring_step,
             },
             3: {
-                'name': 'April-May',
-                'func': self.april_may_shoot_thinning_sucker_removal_canopy_management_step,
+                'name': 'April',
+                'func': self.april_shoot_thinning_sucker_removal_canopy_management_step,
             },
             4: {
-                'name': 'May-June',
-                'func': self.may_june_shoot_positioning_flowering_disease_protection_step,
+                'name': 'May',
+                'func': self.may_shoot_positioning_flowering_disease_protection_step,
             },
             5: {
-                'name': 'June-July',
-                'func': self.june_july_fruit_set_leaf_removal_cluster_thinning_irrigation_step,
+                'name': 'June',
+                'func': self.june_fruit_set_leaf_removal_cluster_thinning_irrigation_step,
             },
             6: {
-                'name': 'July-August',
-                'func': self.july_august_canopy_trimming_veraison_pest_disease_step,
+                'name': 'July',
+                'func': self.july_canopy_trimming_veraison_pest_disease_step,
             },
             7: {
-                'name': 'August-September',
-                'func': self.august_september_ripeness_final_irrigation_harvest_planning_step,
+                'name': 'August',
+                'func': self.august_ripeness_final_irrigation_harvest_planning_step,
             },
             8: {
-                'name': 'September-October',
-                'func': self.september_october_harvest_and_reporting_step,
+                'name': 'September',
+                'func': self.september_harvest_and_reporting_step,
             },
         }
 
@@ -120,6 +120,20 @@ class UseCaseA(BaseUseCase):
             'repetition': self.parcels,
             'description': 'Register some grapevine crops for each parcel.',
         })
+        task_scheduling.append({
+            'service': 'farmcalendar',
+            'task': 'register_crop',
+            'workload': self.workload,
+            'repetition': self.farms * 5,
+            'description': 'Register some machinery assets for each farm (same base task as crop assets).',
+        })
+        task_scheduling.append({
+            'service': 'farmcalendar',
+            'task': 'register_crop',
+            'workload': self.workload,
+            'repetition': self.farms * 5,
+            'description': 'Register some fertilizers and pesticides assets for each farm (same base as crop assets).',
+        })
         # New activity/observation types registered for this use case (repetition = total count):
         #   March–April        (1): weed control
         #   June–July          (2): leaf removal, cluster thinning
@@ -138,7 +152,7 @@ class UseCaseA(BaseUseCase):
         # task_scheduling.extend(self.daily_navigation_tasks(days))
         return task_scheduling
 
-    def march_april_budbreak_weed_first_disease_monitoring_step(self):
+    def march_budbreak_weed_first_disease_monitoring_step(self):
         # March–April period length (31 + 30 days)
         days = 31
 
@@ -195,7 +209,7 @@ class UseCaseA(BaseUseCase):
         task_scheduling.extend(self.daily_navigation_tasks(days))
         return task_scheduling
 
-    def april_may_shoot_thinning_sucker_removal_canopy_management_step(self):
+    def april_shoot_thinning_sucker_removal_canopy_management_step(self):
         # Phenology/shoot observations during active growth, roughly weekly per parcel
         obs_rounds = 8  # ~one monitoring round per week over the period
 
@@ -280,7 +294,7 @@ class UseCaseA(BaseUseCase):
         return task_scheduling
 
 
-    def may_june_shoot_positioning_flowering_disease_protection_step(self):
+    def may_shoot_positioning_flowering_disease_protection_step(self):
         # May–June period length (31 + 30 days)
         days = 31
 
@@ -351,7 +365,7 @@ class UseCaseA(BaseUseCase):
         task_scheduling.extend(self.daily_navigation_tasks(days))
         return task_scheduling
 
-    def june_july_fruit_set_leaf_removal_cluster_thinning_irrigation_step(self):
+    def june_fruit_set_leaf_removal_cluster_thinning_irrigation_step(self):
         # June–July period length (30 + 31 days)
         days = 30
 
@@ -427,7 +441,7 @@ class UseCaseA(BaseUseCase):
         task_scheduling.extend(self.daily_navigation_tasks(days))
         return task_scheduling
 
-    def july_august_canopy_trimming_veraison_pest_disease_step(self):
+    def july_canopy_trimming_veraison_pest_disease_step(self):
         # July–August period length (31 + 31 days)
         days = 31
 
@@ -498,7 +512,7 @@ class UseCaseA(BaseUseCase):
         task_scheduling.extend(self.daily_navigation_tasks(days))
         return task_scheduling
 
-    def august_september_ripeness_final_irrigation_harvest_planning_step(self):
+    def august_ripeness_final_irrigation_harvest_planning_step(self):
         # August–September period length (31 + 30 days)
         days = 31
 
@@ -569,7 +583,7 @@ class UseCaseA(BaseUseCase):
         task_scheduling.extend(self.daily_navigation_tasks(days))
         return task_scheduling
 
-    def september_october_harvest_and_reporting_step(self):
+    def september_harvest_and_reporting_step(self):
         # September–October period length (30 + 31 days)
         days = 30
 

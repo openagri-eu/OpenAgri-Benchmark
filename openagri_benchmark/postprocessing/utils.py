@@ -664,9 +664,7 @@ def create_task_profiling_json(df, profiling_id, setup_devices, mock_edge=False,
         json.dump(tasks_profile, f, indent=4)
     return profiling_file_path
 
-
-
-def plot_use_case_processing_energy_by_step(results_by_setup, use_case):
+def plot_use_case_processing_energy_by_step(results_by_setup, use_case, export=False):
     """
     Plot processing energy per step for one or more setups.
     Legend is placed below the x-axis labels.
@@ -677,6 +675,9 @@ def plot_use_case_processing_energy_by_step(results_by_setup, use_case):
         Mapping of setup name -> simulation output dict (with a "steps" key).
     use_case : str
         Use case title.
+    export : bool, default False
+        If True, omit the plot title (for use in the paper, where the
+        LaTeX caption replaces it).
 
     Returns
     -------
@@ -691,7 +692,7 @@ def plot_use_case_processing_energy_by_step(results_by_setup, use_case):
                 "step_id": int(step_id),
                 "step_name": step["step_name"],
                 "energy_wh": step["energy"],
-                "duration_s": step["duration"],
+                "duration_h": step["duration"],  # step durations are in hours
             })
 
     df = pd.DataFrame(records).sort_values(["setup", "step_id"]).reset_index(drop=True)
@@ -706,7 +707,7 @@ def plot_use_case_processing_energy_by_step(results_by_setup, use_case):
 
     # ---- Plot ----
     sns.set_theme(style="whitegrid", context="talk")
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(12, 7))
 
     sns.lineplot(
         data=df,
@@ -725,16 +726,19 @@ def plot_use_case_processing_energy_by_step(results_by_setup, use_case):
             xytext=(0, 8),
             textcoords="offset points",
             ha="center",
-            fontsize=9,
+            fontsize=FS_ANNOT,
         )
 
-    ax.set_title(
-        f"Processing Energy Consumption Throughout Use Case {use_case}",
-        fontsize=16, pad=15,
-    )
-    ax.set_xlabel("", fontsize=13)
-    ax.set_ylabel("Processing Energy (Wh)", fontsize=13)
-    plt.xticks(rotation=55, ha="right")
+    if not export:
+        ax.set_title(
+            f"Processing Energy Consumption Throughout Use Case {use_case}",
+            weight="bold", fontsize=FS_TITLE, pad=15,
+        )
+    ax.set_xlabel("")
+    ax.set_ylabel("Processing Energy (Wh)", fontsize=FS_LABEL)
+    ax.tick_params(axis="x", labelsize=FS_TICK, labelrotation=55)
+    ax.tick_params(axis="y", labelsize=FS_TICK)
+    plt.setp(ax.get_xticklabels(), ha="right")
     ax.set_ylim(0, df["energy_wh"].max() * 1.2)
 
     sns.despine()
@@ -743,24 +747,26 @@ def plot_use_case_processing_energy_by_step(results_by_setup, use_case):
     # ---- Move legend below the x-axis labels ----
     sns.move_legend(
         ax,
-        loc="lower center",
-        bbox_to_anchor=(0.5, -1.3),
+        loc="center",
+        # bbox_to_anchor=(0.5, -1.3),
         title="Deployment Setup",
         frameon=True,
         ncol=len(results_by_setup),
+        fontsize=FS_LEGEND,
+        title_fontsize=FS_LEGEND,
     )
 
     # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
     fname = os.path.join(
         POSTPROCESSING_IMGS_DIR,
-        f"use_case_energy_by_step.png",
+        "use_case_energy_by_step.png",
     )
-    fig.savefig(fname, bbox_inches='tight', dpi=300)
-
+    fig.savefig(fname, bbox_inches="tight", dpi=300)
 
     return fig, ax
 
-def plot_use_case_total_energy_by_setup(results_by_setup, use_case):
+
+def plot_use_case_total_energy_by_setup(results_by_setup, use_case, export=False):
     """
     Bar plot of total energy consumption per deployment setup.
 
@@ -770,6 +776,9 @@ def plot_use_case_total_energy_by_setup(results_by_setup, use_case):
         Mapping of setup name -> simulation output dict (with a "totals" key).
     use_case : str
         Use case title.
+    export : bool, default False
+        If True, omit the plot title (for use in the paper, where the
+        LaTeX caption replaces it).
 
     Returns
     -------
@@ -789,7 +798,6 @@ def plot_use_case_total_energy_by_setup(results_by_setup, use_case):
     sorted_setups = sorted(df["setup"].tolist())
     df = df.set_index("setup").loc[sorted_setups].reset_index()
 
-
     # ---- Plot ----
     sns.set_theme(style="whitegrid", context="talk")
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -806,29 +814,32 @@ def plot_use_case_total_energy_by_setup(results_by_setup, use_case):
 
     # Annotate each bar with its value
     for container in ax.containers:
-        ax.bar_label(container, fmt="%.2f", padding=3, fontsize=10)
+        ax.bar_label(container, fmt="%.2f", padding=3, fontsize=FS_ANNOT)
 
-    ax.set_title(
-        f"Total Energy Consumption per Deployment Setup - Use Case {use_case}",
-        fontsize=16, pad=15,
-    )
-    ax.set_xlabel("Deployment Setup", fontsize=13)
-    ax.set_ylabel("Total Energy (kWh)", fontsize=13)
+    if not export:
+        ax.set_title(
+            f"Total Energy Consumption per Deployment Setup - Use Case {use_case}",
+            weight="bold", fontsize=FS_TITLE, pad=15,
+        )
+    ax.set_xlabel("Deployment Setup", fontsize=FS_LABEL)
+    ax.set_ylabel("Total Energy (kWh)", fontsize=FS_LABEL)
+    ax.tick_params(axis="both", labelsize=FS_TICK)
     ax.set_ylim(0, df["total_energy_kwh"].max() * 1.2)
 
     sns.despine()
     fig.tight_layout()
+
     # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
     fname = os.path.join(
         POSTPROCESSING_IMGS_DIR,
-        f"use_case_total_energy.png",
+        "use_case_total_energy.png",
     )
-    fig.savefig(fname, bbox_inches='tight', dpi=300)
+    fig.savefig(fname, bbox_inches="tight", dpi=300)
 
     return fig, ax
 
 
-def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case):
+def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case, export=False):
     """
     Bar plot of total processing time per deployment setup.
 
@@ -838,6 +849,9 @@ def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case):
         Mapping of setup name -> simulation output dict (with a "totals" key).
     use_case : str
         Use case title.
+    export : bool, default False
+        If True, omit the plot title (for use in the paper, where the
+        LaTeX caption replaces it).
 
     Returns
     -------
@@ -857,7 +871,6 @@ def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case):
     sorted_setups = sorted(df["setup"].tolist())
     df = df.set_index("setup").loc[sorted_setups].reset_index()
 
-
     # ---- Plot ----
     sns.set_theme(style="whitegrid", context="talk")
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -874,14 +887,16 @@ def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case):
 
     # Annotate each bar with its value
     for container in ax.containers:
-        ax.bar_label(container, fmt="%.2f", padding=3, fontsize=10)
+        ax.bar_label(container, fmt="%.2f", padding=3, fontsize=FS_ANNOT)
 
-    ax.set_title(
-        f"Total Processing Time per Deployment Setup - Use Case {use_case}",
-        fontsize=16, pad=15,
-    )
-    ax.set_xlabel("Deployment Setup", fontsize=13)
-    ax.set_ylabel("Total Processing Time (hours)", fontsize=13)
+    if not export:
+        ax.set_title(
+            f"Total Processing Time per Deployment Setup - Use Case {use_case}",
+            weight="bold", fontsize=FS_TITLE, pad=15,
+        )
+    ax.set_xlabel("Deployment Setup", fontsize=FS_LABEL)
+    ax.set_ylabel("Total Processing Time (hours)", fontsize=FS_LABEL)
+    ax.tick_params(axis="both", labelsize=FS_TICK)
     ax.set_ylim(0, df["proc_time"].max() * 1.2)
 
     sns.despine()
@@ -890,16 +905,11 @@ def plot_use_case_total_proc_time_by_setup(results_by_setup, use_case):
     # ---------- Save to POSTPROCESSING_IMGS_DIR ----------
     fname = os.path.join(
         POSTPROCESSING_IMGS_DIR,
-        f"use_case_proc_time.png",
+        "use_case_proc_time.png",
     )
-    fig.savefig(fname, bbox_inches='tight', dpi=300)
+    fig.savefig(fname, bbox_inches="tight", dpi=300)
 
     return fig, ax
-
-
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 
 
 def _unify_violin_lines(parts, color='C0', lw=1.0):
