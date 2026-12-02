@@ -1,9 +1,11 @@
+import math
 import inspect
 import json
 import os
 
 from openagri_benchmark.conf import (
     POSTPROCESSING_TASK_PROFILES_DIR,
+    POSTPROCESSING_USECASES_RESULTS_DIR
 )
 
 
@@ -12,6 +14,16 @@ class BaseUseCase(object):
 
     def __init__(self, base_workload, deployment_setup, init_datetime, end_datatime, tasks_profiling_id):
         self.workload = base_workload
+        self.workload_details = {
+            'low':    {'users': 100,   'farms': 33,    'rps': 1}, #1-2 rps are basically the same in this case, so using 1 for simplicity in dealing with repetitions
+            'medium': {'users': 1500, 'farms': 500,   'rps': 30},
+            'high':   {'users': 3000, 'farms': 1000, 'rps': 60},
+        }
+        self.lower_workload = {'low': 'low', 'medium': 'low', 'high': 'medium'}[self.workload]
+        self.farms = self.workload_details[self.workload]['farms']
+        self.parcels_per_farm = 5
+        self.parcels = self.farms * self.parcels_per_farm
+
         self.deployment_setup = deployment_setup
         self.init_datetime = init_datetime
         self.current_datetime = init_datetime
@@ -21,11 +33,36 @@ class BaseUseCase(object):
         self.steps = {
         }
 
+
+    def _schedule_task(self, service, task, workload, factors, description):
+        """Build one task-scheduling entry.
+
+        workload:    workload profile for this task ('low', 'medium', 'high').
+        factors:     list of (count, label) pairs; their product is the total number
+                     of operations needed, e.g. [(self.parcels, 'parcels'), (days, 'days')].
+        description: what the task simulates.
+
+        repetition = total operations / workload rps, rounded up.
+        """
+        workload_rps = self.workload_details[workload]['rps']
+        total = math.prod(count for count, _ in factors)
+        repetition = math.ceil(total / workload_rps)
+        breakdown = ' x '.join(f'{count} {label}' for count, label in factors)
+        return {
+            'service': service,
+            'task': task,
+            'workload': workload,
+            'repetition': repetition,
+            'total': total,
+            'repetition_detail': f'{breakdown} = {total} / {workload_rps} rps ({workload} workload) = {repetition} repetitions',
+            'description': description,
+
+
+        }
     def load_task_profile(self, tasks_profiling_id):
         profiling_file_path = os.path.join(POSTPROCESSING_TASK_PROFILES_DIR, f'{tasks_profiling_id}.json')
         with open(profiling_file_path, 'r') as f:
             return json.load(f)
-
 
     def get_stats_for_task_scheduling(self, task_scheduling):
         total_energy = 0
@@ -74,15 +111,32 @@ class BaseUseCase(object):
             steps_results[step] = task_stats
             totals['proc_energy'] += task_stats['energy']
             totals['proc_time'] += task_stats['duration']
+            # print(f"{step_name} has {task_stats['duration']} ({task_stats['duration']/24} days of total proc time)")
 
         totals.update(self.calculate_iddle(totals['proc_time']))
         totals['total_energy'] = totals['proc_energy'] + totals['iddle_energy']
         totals['total_time'] = totals['proc_time'] + totals['iddle_time']
         results = {
             'steps': steps_results,
-            'totals': totals
+            'totals': totals,
+            'usecase_setup': {
+                'workload': self.workload,
+                'users': self.workload_details[self.workload]['users'],
+                'rps': self.workload_details[self.workload]['rps'],
+                'farms': self.farms,
+                'parcels_per_farm': self.parcels_per_farm,
+                'parcels': self.parcels,
+            }
         }
+        self.save_results(results)
         return results
+
+    def save_results(self, results):
+        file_name = f'{self.__class__.__name__}_{self.deployment_setup}_{self.workload}.json'
+        file_path = os.path.join(POSTPROCESSING_USECASES_RESULTS_DIR, file_name)
+        with open(file_path, 'w') as f:
+            json.dump(results, f, indent=4)
+
 
     @classmethod
     def get_markdown_of_usecase_steps(cls, results):
@@ -90,19 +144,26 @@ class BaseUseCase(object):
         title = f'# {cls.__name__}\n'
         desc = (inspect.getdoc(cls) or '').strip()
         full_md_text = title + '\n' + desc + '\n\n' if desc else title + '\n'
+
+        # ---- Simulation setup: base workload and use-case size ----
+        setup = results.get('usecase_setup')
+        if setup:
+            full_md_text += "## Simulation setup\n\n"
+            full_md_text += f"* *Base workload* : {setup['workload'].capitalize()} ({setup['rps']} RPS, about {setup['users']} active users)\n"
+            full_md_text += f"* *Total farms (cooperative members)* : {setup['farms']}\n"
+            full_md_text += f"* *Total parcels* : {setup['parcels']} ({setup['parcels_per_farm']} parcels per farm)\n\n"
+
         full_md_text += "Table with detailed tasks per step/period: \n"
         full_md_text += "* *Service* : Which service is responsible for handling this task.\n"
         full_md_text += "* *Task* : Relates to specific a endpoint in a service web API.\n"
-        full_md_text += "* *Workload* : Real-world workload profile use to simulated this task. Low = 2 Request Per Seconds(RPS); Medium = 30 RPS; High = 60 RPS\n"
-        full_md_text += "* *Repetitions* : Number of times this task is repeated within a step/period, using the given workload profile. **Important to note:** 1 repetition with Medium workload (i.e., 30 RPS) is equivalent to 30 users doing the same task at the same time once.\n"
+        full_md_text += "* *Workload* : Real-world workload profile use to simulated this task. Low = 1 Request Per Seconds(RPS); Medium = 30 RPS; High = 60 RPS\n"
+        full_md_text += "* *Total* : Total number of times this task is repeated (base repetition and workload RPS are taken into account).\n"
+        full_md_text += "* *Rep. Details* : How the base repetitions were calculated: the total number of operations needed in the use case, divided by the workload RPS (rounded up).\n"
         full_md_text += "* *Description* : Description of the task being simulated.\n"
         for step_i, step_dict in results['steps'].items():
             title = f'## {step_i}: {step_dict["step_name"]}\n'
-            # tasks_desc = [v['description'] for v in step_dict['scheduling']]
-            # scheduling = '\n'.join(tasks_desc)
-            # print(f'{scheduling}\n\n')
 
-            headers = ["Service", "Task", "Workload", "Repetitions", "Description"]
+            headers = ["Service", "Task", "Description", "Workload", "Total","Base Rep.", "Rep. Details", ]
 
             md_table = '\n'
             md_table += ("| " + " | ".join(headers) + " |" + "\n")
@@ -112,9 +173,11 @@ class BaseUseCase(object):
                 row = [
                     entry["service"],
                     entry["task"],
-                    entry["workload"],
-                    str(entry["repetition"]),
                     entry["description"],
+                    entry["workload"],
+                    str(entry.get("total")),
+                    str(entry.get("repetition")),
+                    entry.get("repetition_detail", ""),
                 ]
                 md_table += ("| " + " | ".join(row) + " |" + '\n')
 
