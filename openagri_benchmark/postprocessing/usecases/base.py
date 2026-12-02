@@ -184,3 +184,58 @@ class BaseUseCase(object):
             step_text = title + md_table + "\n"
             full_md_text += step_text
         return full_md_text
+
+    @classmethod
+    def get_latex_of_usecase_steps(cls, results):
+        latex = ''
+
+        # ---- Simulation setup: base workload and use-case size ----
+        setup = results.get('usecase_setup')
+        if setup:
+            latex += "Simulation setup:\n"
+            latex += "\\begin{itemize}\n"
+            latex += f"    \\item \\emph{{Base workload}}: {setup['workload'].capitalize()} ({setup['rps']}~RPS, about {setup['users']:,} active users)\n"
+            latex += f"    \\item \\emph{{Total farms (cooperative members)}}: {setup['farms']:,}\n"
+            latex += f"    \\item \\emph{{Total parcels}}: {setup['parcels']:,} ({setup['parcels_per_farm']} parcels per farm)\n"
+            latex += "\\end{itemize}\n\n"
+
+        # ---- Column legend ----
+        latex += "The tables below list the tasks scheduled in each step of the use case:\n"
+        latex += "\\begin{itemize}\n"
+        latex += "    \\item \\emph{Service}: service responsible for handling the task.\n"
+        latex += "    \\item \\emph{Task}: specific endpoint of the service web API.\n"
+        latex += "    \\item \\emph{Description}: agricultural activity being simulated.\n"
+        latex += "    \\item \\emph{Workload}: workload level used to simulate the task (Low = 1~RPS; Medium = 30~RPS; High = 60~RPS).\n"
+        latex += "    \\item \\emph{Total}: total number of operations of the task needed in the use case.\n"
+        latex += "    \\item \\emph{Rep. Details}: how the total and the base repetitions were calculated.\n"
+        latex += "\\end{itemize}\n\n"
+
+        # ---- One table per step ----
+        headers = ["Service", "Task", "Description", "Workload", "Total", "Rep. Details"]
+        for step_i, step_dict in results['steps'].items():
+            latex += "\\begin{table*}[htbp]\n"
+            latex += "\\centering\n"
+            latex += f"\\caption{{Scheduled tasks of step {step_i} ({step_dict['step_name']}).}}\n"
+            latex += f"\\label{{apdx:tab:usecase-step-{step_i}}}\n"
+            latex += "\\scriptsize\n"
+            latex += "\\begin{tabularx}{\\linewidth}{@{}llXlrX@{}}\n"
+            latex += "\\toprule\n"
+            latex += " & ".join(f"\\textbf{{{h}}}" for h in headers) + " \\\\\n"
+            latex += "\\midrule\n"
+
+            for entry in step_dict["scheduling"]:
+                row = [
+                    entry["service"],
+                    entry["task"].replace('_', '\\_'),
+                    entry["description"],
+                    entry["workload"].capitalize(),
+                    f"{entry['total']:,}",
+                    entry.get("repetition_detail", "").replace(' x ', ' $\\times$ '),
+                ]
+                latex += " & ".join(row) + " \\\\\n"
+
+            latex += "\\bottomrule\n"
+            latex += "\\end{tabularx}\n"
+            latex += "\\end{table*}\n\n"
+
+        return latex
